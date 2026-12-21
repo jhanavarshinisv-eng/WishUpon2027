@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071329">
+<title>Wish Upon 2027 ✨</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<nav><div class="brand">✦ A little magic for 2027</div><div class="nav-actions"><button class="secondary" id="musicBtn" type="button">♫ Play music</button><button class="secondary" id="shareBtn" type="button">↗ Share</button></div></nav>
+<header class="hero">
+<div class="eyebrow">A new chapter begins</div>
+<h1>Wish Upon <span>2027</span></h1>
+<p class="subtitle" id="greeting">May the coming year bring you golden moments, gentle beginnings and beautiful surprises. Leave a little wish on the tree.</p>
+<div class="personalize"><input id="guestName" maxlength="35" placeholder="Whose wish garden is this?"><button id="greetBtn" type="button">Personalise</button></div>
+<div class="countdown" aria-label="Countdown to 2027">
+<div class="timebox"><strong id="days">00</strong><small>DAYS</small></div><div class="timebox"><strong id="hours">00</strong><small>HOURS</small></div><div class="timebox"><strong id="minutes">00</strong><small>MINUTES</small></div><div class="timebox"><strong id="seconds">00</strong><small>SECONDS</small></div>
+</div>
+</header>
+<section id="tree-section">
+<h2 class="section-title">The Wish Tree <span class="sparkle">✧</span></h2>
+<p class="section-note">Every wish adds a little sparkle. Leave yours below and watch our tree fill with hope.</p>
+<div class="tree-wrap"><div class="tree" aria-label="Decorated evergreen tree">🎄</div><div class="ornaments"><span class="ornament">✦</span><span class="ornament">✧</span><span class="ornament">★</span><span class="ornament">✦</span><span class="ornament">✧</span><span class="ornament">★</span></div></div>
+<form class="wish-form" id="wishForm">
+<div class="field-row"><input id="wishName" maxlength="35" placeholder="Your name (optional)"><input id="wishTo" maxlength="35" placeholder="Wish for (optional)"></div>
+<textarea id="wishText" rows="3" maxlength="240" placeholder="Write a little wish for 2027..." required></textarea>
+<label class="check"><input id="anonymous" type="checkbox"> Post anonymously</label>
+<button type="submit">✨ Hang my wish on the tree</button>
+</form>
+<div class="wish-list" id="wishList" aria-live="polite"></div>
+</section>
+<section style="text-align:center">
+<h2 class="section-title">A little note for you</h2>
+<p class="section-note">May you find courage for new beginnings, peace in the little things, and reasons to smile all year long.</p>
+<button type="button" id="fireBtn">✦ Make the sky sparkle</button>
+</section>
+<footer class="footer">Made with ✦ and hope for a wonderful 2027</footer>
+</main>
+<script type="module" src="script.js"></script>
+</body>
+</html>
