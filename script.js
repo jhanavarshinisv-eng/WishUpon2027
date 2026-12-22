@@ -1,203 +1,413 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
 import {
-  getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp
+  getFirestore,
+  collection,
+  doc,
+  writeBatch,
+  onSnapshot,
+  query,
+  orderBy,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-// Firebase web-app configuration from the WishUpon2027 project.
+// ----------------------------------
+// 1. FIREBASE CONFIGURATION
+// ----------------------------------
+
 const firebaseConfig = {
-  apiKey: "AIzaSyAn8D06TmXBpwnqSPwBkC9n0sojFsJtuYA",
-  authDomain: "wishupon2027.firebaseapp.com",
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE_YOUR_AUTH_DOMAIN",
   projectId: "wishupon2027",
-  storageBucket: "wishupon2027.firebasestorage.app",
-  messagingSenderId: "356688004800",
-  appId: "1:356688004800:web:23dd21459de74d231c4f25",
-  measurementId: "G-1Y4FMC8K9T"
+  storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
+  messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
+  appId: "PASTE_YOUR_APP_ID",
+  measurementId: "PASTE_YOUR_MEASUREMENT_ID"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const wishesRef = collection(db, "wishes");
+
+// Public collection: visitor names only
+const visitorsRef = collection(db, "visitors");
+
+// Private collection: actual wishes
+const privateWishesRef = collection(db, "privateWishes");
+
 const $ = (id) => document.getElementById(id);
 
-// Countdown.
-const target = new Date("2027-01-01T00:00:00");
+// ----------------------------------
+// 2. COUNTDOWN TO NEW YEAR 2027
+// ----------------------------------
+
 function updateCountdown() {
-  const diff = Math.max(0, target - Date.now());
-  const values = [
-    Math.floor(diff / 86400000),
-    Math.floor(diff / 3600000) % 24,
-    Math.floor(diff / 60000) % 60,
-    Math.floor(diff / 1000) % 60
-  ];
-  ["days", "hours", "minutes", "seconds"].forEach((id, i) => {
-    $(id).textContent = String(values[i]).padStart(2, "0");
-  });
-  if (diff === 0) document.querySelector(".eyebrow").textContent = "Happy New Year!";
+  const newYear = new Date("2027-01-01T00:00:00").getTime();
+  const now = Date.now();
+  const difference = newYear - now;
+
+  const days = Math.max(0, Math.floor(difference / (1000 * 60 * 60 * 24)));
+  const hours = Math.max(0, Math.floor((difference / (1000 * 60 * 60)) % 24));
+  const minutes = Math.max(0, Math.floor((difference / (1000 * 60)) % 60));
+  const seconds = Math.max(0, Math.floor((difference / 1000) % 60));
+
+  if ($("days")) $("days").textContent = days;
+  if ($("hours")) $("hours").textContent = hours;
+  if ($("minutes")) $("minutes").textContent = minutes;
+  if ($("seconds")) $("seconds").textContent = seconds;
+
+  if (difference <= 0 && $("countdown")) {
+    $("countdown").textContent = "Happy New Year 2027!";
+  }
 }
+
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
-// Personalised greeting.
-$("greetBtn").addEventListener("click", () => {
-  const name = $("guestName").value.trim().slice(0, 35);
-  $("greeting").textContent = name
-    ? `A little wish garden made for ${name}. May your 2027 be full of golden moments, kind people and beautiful surprises.`
-    : "May the coming year bring you golden moments, gentle beginnings and beautiful surprises. Leave a little wish on the tree.";
-});
+// ----------------------------------
+// 3. PERSONAL GREETING
+// ----------------------------------
 
-// Submit a wish to the shared Firestore database.
-$("wishForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const wish = $("wishText").value.trim().slice(0, 240);
-  const name = $("wishName").value.trim().slice(0, 35);
-  const anonymous = $("anonymous").checked;
-  const button = $("wishForm").querySelector('button[type="submit"]');
-  if (!wish) return;
+if ($("greetBtn")) {
+  $("greetBtn").addEventListener("click", () => {
+    const guestName = $("guestName")?.value.trim();
 
-  button.disabled = true;
-  try {
-    await addDoc(wishesRef, {
-      name: anonymous ? "Anonymous" : (name || "A Friend"),
-      wish,
-      anonymous,
-      createdAt: serverTimestamp()
-    });
-    $("wishForm").reset();
-    $("formStatus") && ($("formStatus").textContent = "Your wish has joined the tree! ✨");
-    alert("Your wish has been added! ✨");
-  } catch (error) {
-    console.error("Could not save wish:", error);
-    alert("Couldn't save your wish. Check your connection and Firestore rules.");
-  } finally {
-    button.disabled = false;
-  }
-});
+    if (!guestName) {
+      $("greeting").textContent = "Please enter your name!";
+      return;
+    }
 
-// Show new wishes live to everyone visiting the site.
-const wishesQuery = query(wishesRef, orderBy("createdAt", "desc"));
-onSnapshot(wishesQuery, (snapshot) => {
-  const list = $("wishList");
-  list.replaceChildren();
-  if (snapshot.empty) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = "Your tree is waiting for its first wish ✨";
-    list.append(empty);
-    return;
-  }
-  snapshot.forEach((documentSnapshot) => {
-    const data = documentSnapshot.data();
-    const card = document.createElement("article");
-    card.className = "wish-card";
-    const message = document.createElement("p");
-    message.textContent = data.wish || "";
-    const author = document.createElement("small");
-    author.textContent = "— " + (data.anonymous ? "Anonymous" : (data.name || "A Friend"));
-    card.append(message, author);
-    list.append(card);
+    $("greeting").textContent =
+      `Happy New Year 2027, ${guestName}! May your year be filled with happiness, peace and success.`;
   });
-}, (error) => {
-  console.error("Could not load live wishes:", error);
-  $("wishList").textContent = "The wish tree could not load. Please refresh and try again.";
-});
-
-// Share the deployed website URL.
-$("shareBtn").addEventListener("click", async () => {
-  const shareData = {
-    title: "Wish Upon 2027",
-    text: "Leave a little New Year wish on my wish tree ✨",
-    url: location.href
-  };
-  try {
-    if (navigator.share) await navigator.share(shareData);
-    else if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(location.href);
-      alert("Website link copied!");
-    } else prompt("Copy your website link:", location.href);
-  } catch (error) {
-    if (error.name !== "AbortError") console.error(error);
-  }
-});
-
-// Gentle original ambient tones. Audio begins only after a visitor clicks.
-let audioContext = null;
-let musicNodes = [];
-let musicOn = false;
-$("musicBtn").addEventListener("click", async () => {
-  const button = $("musicBtn");
-  if (!musicOn) {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return alert("Audio is not supported in this browser.");
-    audioContext = audioContext || new AudioContextClass();
-    await audioContext.resume();
-    [261.63, 329.63, 392, 523.25].forEach((frequency, index) => {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.value = frequency;
-      gain.gain.value = 0.018 / (index + 1);
-      oscillator.connect(gain);
-      gain.connect(audioContext.destination);
-      oscillator.start();
-      musicNodes.push({ oscillator, gain });
-    });
-    musicOn = true;
-    button.textContent = "Ⅱ Pause music";
-  } else {
-    musicNodes.forEach(({ oscillator, gain }) => {
-      oscillator.stop();
-      gain.disconnect();
-    });
-    musicNodes = [];
-    musicOn = false;
-    button.textContent = "♫ Play music";
-  }
-});
-
-// Fireworks canvas.
-const canvas = $("sky");
-const ctx = canvas.getContext("2d");
-let width = 0, height = 0, particles = [];
-function resizeCanvas() {
-  const dpr = window.devicePixelRatio || 1;
-  width = window.innerWidth;
-  height = window.innerHeight;
-  canvas.width = Math.floor(width * dpr);
-  canvas.height = Math.floor(height * dpr);
-  canvas.style.width = width + "px";
-  canvas.style.height = height + "px";
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
+
+// ----------------------------------
+// 4. SUBMIT WISH PRIVATELY
+// ----------------------------------
+
+if ($("wishForm")) {
+  $("wishForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const wish = $("wishText")?.value.trim() || "";
+    const enteredName = $("wishName")?.value.trim() || "";
+    const anonymous = $("anonymous")?.checked || false;
+
+    const displayName = anonymous
+      ? "Anonymous"
+      : (enteredName || "A Friend");
+
+    const status = $("formStatus");
+    const submitButton = $("wishForm").querySelector(
+      'button[type="submit"]'
+    );
+
+    if (!wish) {
+      if (status) status.textContent = "Please write a wish first.";
+      return;
+    }
+
+    if (wish.length > 240) {
+      if (status) status.textContent = "Your wish must be 240 characters or fewer.";
+      return;
+    }
+
+    if (enteredName.length > 35) {
+      if (status) status.textContent = "Your name must be 35 characters or fewer.";
+      return;
+    }
+
+    try {
+      if (status) status.textContent = "Saving your wish...";
+      if (submitButton) submitButton.disabled = true;
+
+      // Save both documents together.
+      // The public document contains ONLY the display name.
+      // The private document contains the actual wish.
+
+      const batch = writeBatch(db);
+
+      const visitorDocument = doc(visitorsRef);
+      const privateWishDocument = doc(privateWishesRef);
+
+      batch.set(visitorDocument, {
+        name: displayName,
+        createdAt: serverTimestamp()
+      });
+
+      batch.set(privateWishDocument, {
+        name: displayName,
+        wish: wish,
+        anonymous: anonymous,
+        createdAt: serverTimestamp()
+      });
+
+      await batch.commit();
+
+      $("wishForm").reset();
+
+      if (status) {
+        status.textContent = "Your wish has been saved privately. Thank you!";
+      }
+
+    } catch (error) {
+      console.error("Wish submission error:", error);
+
+      if (status) {
+        status.textContent = "Could not save your wish. Please try again.";
+      }
+
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+}
+
+// ----------------------------------
+// 5. DISPLAY ONLY VISITOR NAMES
+// ----------------------------------
+
+const visitorsQuery = query(
+  visitorsRef,
+  orderBy("createdAt", "desc")
+);
+
+onSnapshot(
+  visitorsQuery,
+  (snapshot) => {
+    const list = $("wishList");
+    if (!list) return;
+
+    list.replaceChildren();
+
+    snapshot.forEach((visitorDoc) => {
+      const data = visitorDoc.data();
+
+      const card = document.createElement("div");
+      card.className = "wish-card";
+
+      const author = document.createElement("p");
+      author.textContent = "✨ " + (data.name || "A Friend");
+
+      card.appendChild(author);
+      list.appendChild(card);
+    });
+  },
+  (error) => {
+    console.error("Visitor list error:", error);
+
+    if ($("wishList")) {
+      $("wishList").textContent = "Visitor names are temporarily unavailable.";
+    }
+  }
+);
+
+// ----------------------------------
+// 6. SHARE WEBSITE
+// ----------------------------------
+
+if ($("shareBtn")) {
+  $("shareBtn").addEventListener("click", async () => {
+    const shareData = {
+      title: "WishUpon2027",
+      text: "Make a wish and welcome 2027 with me!",
+      url: window.location.href
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareData.url);
+        alert("Website link copied!");
+      } else {
+        alert("Copy this link: " + shareData.url);
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        console.error("Sharing error:", error);
+      }
+    }
+  });
+}
+
+// ----------------------------------
+// 7. BACKGROUND MUSIC
+// ----------------------------------
+
+let audioContext = null;
+let musicTimer = null;
+let musicPlaying = false;
+
+function playAmbientTone() {
+  if (!audioContext || audioContext.state !== "running") return;
+
+  const notes = [261.63, 329.63, 392.00, 523.25];
+  const frequency = notes[Math.floor(Math.random() * notes.length)];
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = "sine";
+  oscillator.frequency.value = frequency;
+
+  gain.gain.setValueAtTime(0, audioContext.currentTime);
+  gain.gain.linearRampToValueAtTime(
+    0.035,
+    audioContext.currentTime + 0.5
+  );
+  gain.gain.linearRampToValueAtTime(
+    0,
+    audioContext.currentTime + 2
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + 2);
+}
+
+async function toggleMusic() {
+  try {
+    if (!audioContext) {
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContextClass) {
+        alert("Your browser does not support background audio.");
+        return;
+      }
+
+      audioContext = new AudioContextClass();
+    }
+
+    if (musicPlaying) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+      musicPlaying = false;
+
+      if ($("musicBtn")) {
+        $("musicBtn").textContent = "Play Music";
+      }
+    } else {
+      await audioContext.resume();
+
+      playAmbientTone();
+      musicTimer = setInterval(playAmbientTone, 1800);
+      musicPlaying = true;
+
+      if ($("musicBtn")) {
+        $("musicBtn").textContent = "Pause Music";
+      }
+    }
+  } catch (error) {
+    console.error("Music error:", error);
+  }
+}
+
+if ($("musicBtn")) {
+  $("musicBtn").addEventListener("click", toggleMusic);
+}
+
+// ----------------------------------
+// 8. FIREWORKS ANIMATION
+// ----------------------------------
+
+const canvas = $("sky");
+const ctx = canvas?.getContext("2d");
+
+let fireworks = [];
+let animationRunning = false;
+
+function resizeCanvas() {
+  if (!canvas) return;
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
-function burst(x = Math.random() * width, y = Math.random() * height * 0.55) {
-  for (let i = 0; i < 55; i++) {
-    const angle = Math.PI * 2 * i / 55;
-    const speed = 1 + Math.random() * 3;
-    particles.push({
-      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-      life: 65 + Math.random() * 25, max: 90, hue: 38 + Math.random() * 18
+function createFirework(x, y) {
+  const particleCount = 55;
+
+  for (let i = 0; i < particleCount; i++) {
+    const angle = (Math.PI * 2 * i) / particleCount;
+    const speed = Math.random() * 4 + 1.5;
+
+    fireworks.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 80,
+      size: Math.random() * 3 + 1,
+      hue: Math.random() * 360
     });
   }
 }
+
 function animateFireworks() {
-  ctx.clearRect(0, 0, width, height);
-  if (Math.random() < 0.018) burst();
-  particles = particles.filter(p => p.life > 0);
-  particles.forEach(p => {
-    p.x += p.vx; p.y += p.vy; p.vy += 0.018; p.vx *= 0.99; p.life--;
-    ctx.globalAlpha = Math.max(0, p.life / p.max);
-    ctx.fillStyle = `hsl(${p.hue}, 90%, 75%)`;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
+  if (!ctx || !canvas) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  fireworks = fireworks.filter((particle) => particle.life > 0);
+
+  fireworks.forEach((particle) => {
+    particle.x += particle.vx;
+    particle.y += particle.vy;
+    particle.vy += 0.025;
+    particle.life--;
+
+    ctx.beginPath();
+    ctx.arc(
+      particle.x,
+      particle.y,
+      particle.size,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fillStyle =
+      `hsla(${particle.hue}, 100%, 65%, ${particle.life / 80})`;
+
+    ctx.fill();
   });
-  ctx.globalAlpha = 1;
-  requestAnimationFrame(animateFireworks);
-}
-animateFireworks();
-$("fireBtn").addEventListener("click", () => {
-  for (let i = 0; i < 5; i++) {
-    setTimeout(() => burst(width * (0.18 + Math.random() * 0.64),
-      height * (0.18 + Math.random() * 0.35)), i * 180);
+
+  if (fireworks.length > 0 || animationRunning) {
+    requestAnimationFrame(animateFireworks);
   }
-});
+}
+
+function launchFirework() {
+  if (!canvas) return;
+
+  const x = Math.random() * canvas.width;
+  const y = Math.random() * canvas.height * 0.55 + 40;
+
+  createFirework(x, y);
+
+  if (!animationRunning) {
+    animationRunning = true;
+    animateFireworks();
+  }
+}
+
+if ($("fireBtn")) {
+  $("fireBtn").addEventListener("click", () => {
+    launchFirework();
+    setTimeout(launchFirework, 300);
+    setTimeout(launchFirework, 650);
+  });
+}
+
+// Optional occasional fireworks
+setInterval(() => {
+  if (Math.random() > 0.55) {
+    launchFirework();
+  }
+}, 4000);
