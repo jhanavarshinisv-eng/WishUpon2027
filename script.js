@@ -242,86 +242,63 @@ if ($("shareBtn")) {
 }
 
 // ==========================================
-// 7. BACKGROUND AMBIENT MUSIC
+// 7.VASEEGARA - YOUTUBE MUSIC PLAYER
 // ==========================================
 
-let audioContext = null;
-let musicTimer = null;
+let player;
+let playerReady = false;
 let musicPlaying = false;
 
-function playAmbientTone() {
-  if (!audioContext || audioContext.state !== "running") return;
+window.onYouTubeIframeAPIReady = function () {
+  player = new YT.Player("youtubePlayer", {
+    height: "1",
+    width: "1",
+    videoId: "DgBchE35Q5w",
 
-  const notes = [261.63, 329.63, 392, 440, 523.25];
-  const frequency = notes[
-    Math.floor(Math.random() * notes.length)
-  ];
+    playerVars: {
+      autoplay: 0,
+      controls: 1,
+      loop: 1,
+      playlist: "DgBchE35Q5w",
+      playsinline: 1
+    },
 
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
+    events: {
+      onReady: function () {
+        playerReady = true;
+      },
 
-  oscillator.type = "sine";
-  oscillator.frequency.value = frequency;
+      onStateChange: function (event) {
+        if (event.data === YT.PlayerState.PLAYING) {
+          musicPlaying = true;
+          $("musicBtn").textContent = "♫ Pause Vaseegara";
+        }
 
-  gain.gain.setValueAtTime(0, audioContext.currentTime);
-  gain.gain.linearRampToValueAtTime(
-    0.035,
-    audioContext.currentTime + 0.5
-  );
-  gain.gain.linearRampToValueAtTime(
-    0,
-    audioContext.currentTime + 2
-  );
-
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-
-  oscillator.start();
-  oscillator.stop(audioContext.currentTime + 2);
-}
-
-async function toggleMusic() {
-  try {
-    if (!audioContext) {
-      const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext;
-
-      if (!AudioContextClass) {
-        alert("Audio is not supported in this browser.");
-        return;
+        if (
+          event.data === YT.PlayerState.PAUSED ||
+          event.data === YT.PlayerState.ENDED
+        ) {
+          musicPlaying = false;
+          $("musicBtn").textContent = "♫ Play Vaseegara";
+        }
       }
+    }
+  });
+};
 
-      audioContext = new AudioContextClass();
+if ($("musicBtn")) {
+  $("musicBtn").addEventListener("click", function () {
+    if (!playerReady) {
+      alert("Music is loading. Please try again!");
+      return;
     }
 
     if (musicPlaying) {
-      clearInterval(musicTimer);
-      musicTimer = null;
-      musicPlaying = false;
-
-      if ($("musicBtn")) {
-        $("musicBtn").textContent = "Play Music";
-      }
-
+      player.pauseVideo();
     } else {
-      await audioContext.resume();
-
-      playAmbientTone();
-      musicTimer = setInterval(playAmbientTone, 1800);
-      musicPlaying = true;
-
-      if ($("musicBtn")) {
-        $("musicBtn").textContent = "Pause Music";
-      }
+      player.playVideo();
     }
-
-  } catch (error) {
-    console.error("Music error:", error);
-  }
-}
-
-if ($("musicBtn")) {
-  $("musicBtn").addEventListener("click", toggleMusic);
+  });
 }
 
 // ==========================================
