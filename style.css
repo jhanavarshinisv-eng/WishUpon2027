@@ -6,6 +6,35 @@ nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-
 button,.button{border:1px solid #d9b85d;background:linear-gradient(135deg,#f7df9b,#c99a3d);color:#18213a;border-radius:999px;padding:11px 17px;font-weight:bold;cursor:pointer;font-family:inherit;transition:.2s}button:hover{transform:translateY(-2px);filter:brightness(1.08)}button.secondary{background:#ffffff0d;color:var(--cream);border-color:#ffffff40}
 .hero{text-align:center;padding:70px 12px 36px}.eyebrow{color:var(--gold);letter-spacing:4px;text-transform:uppercase;font:12px Arial,sans-serif}.hero h1{font-size:clamp(2.7rem,8vw,5.8rem);line-height:.98;margin:18px 0;color:#fff3cf;text-shadow:0 0 35px #f1c96b55}.hero h1 span{color:var(--gold);display:block}.subtitle{font:16px/1.7 Arial,sans-serif;color:var(--muted);max-width:590px;margin:20px auto}
 .personalize{display:flex;justify-content:center;gap:8px;max-width:480px;margin:22px auto 0}.personalize input{flex:1;min-width:0}
+.music-player {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 1000;
+}
+
+#musicBtn {
+  background: linear-gradient(135deg, #d4af37, #f8e7a1);
+  color: #10152f;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(255, 215, 100, 0.5);
+}
+
+#musicBtn:hover {
+  transform: scale(1.05);
+}
+
+#youtubePlayer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
 input,textarea{width:100%;background:#08152b;color:#fff5dc;border:1px solid #71809b66;border-radius:12px;padding:13px 14px;font:15px Arial,sans-serif;outline:none}input:focus,textarea:focus{border-color:var(--gold)}input::placeholder,textarea::placeholder{color:#9eabc1}
 .countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:620px;margin:30px auto 0}.timebox{background:#ffffff0b;border:1px solid #d7b65b55;border-radius:15px;padding:16px 8px;backdrop-filter:blur(8px)}.timebox strong{display:block;font-size:clamp(1.5rem,5vw,2.4rem);color:var(--gold)}.timebox small{font:10px Arial,sans-serif;letter-spacing:2px;color:var(--muted)}
 section{margin:35px 0;padding:28px;border:1px solid #d7b65b44;border-radius:22px;background:linear-gradient(145deg,#142342cc,#08152dcc);box-shadow:0 18px 60px #0003}
