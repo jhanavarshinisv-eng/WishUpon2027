@@ -8,32 +8,36 @@ button,.button{border:1px solid #d9b85d;background:linear-gradient(135deg,#f7df9
 .personalize{display:flex;justify-content:center;gap:8px;max-width:480px;margin:22px auto 0}.personalize input{flex:1;min-width:0}
 .music-player {
   position: fixed;
-  bottom: 22px;
-  right: 22px;
+  bottom: 20px;
+  right: 20px;
   z-index: 1000;
+  width: 320px;
+  padding: 12px;
+  background: rgba(12, 18, 48, 0.96);
+  border: 1px solid #d4af37;
+  border-radius: 15px;
+  color: #f8e7a1;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
 }
 
-#musicBtn {
-  background: linear-gradient(135deg, #d4af37, #f8e7a1);
-  color: #10152f;
-  border: none;
-  padding: 13px 22px;
-  border-radius: 30px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 0 18px rgba(255, 215, 100, 0.5);
+.music-player p {
+  margin: 5px 0 10px;
 }
 
-#musicBtn:hover {
-  transform: scale(1.05);
+.music-player iframe {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 10px;
 }
 
-#youtubePlayer {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+@media (max-width: 500px) {
+  .music-player {
+    width: 260px;
+    right: 10px;
+    bottom: 10px;
+  }
 }
 input,textarea{width:100%;background:#08152b;color:#fff5dc;border:1px solid #71809b66;border-radius:12px;padding:13px 14px;font:15px Arial,sans-serif;outline:none}input:focus,textarea:focus{border-color:var(--gold)}input::placeholder,textarea::placeholder{color:#9eabc1}
 .countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:620px;margin:30px auto 0}.timebox{background:#ffffff0b;border:1px solid #d7b65b55;border-radius:15px;padding:16px 8px;backdrop-filter:blur(8px)}.timebox strong{display:block;font-size:clamp(1.5rem,5vw,2.4rem);color:var(--gold)}.timebox small{font:10px Arial,sans-serif;letter-spacing:2px;color:var(--muted)}
